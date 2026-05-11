@@ -1,170 +1,72 @@
-import { useAuth } from "@/_core/hooks/useAuth";
 import { Button } from "@/components/ui/button";
+import { Building2, Coffee, Home, Shirt, Users } from "lucide-react";
 import { useLocation } from "wouter";
-import { Home, Users, Coffee, Shirt } from "lucide-react";
 
 export default function Town() {
-  const { user } = useAuth();
   const [, setLocation] = useLocation();
 
   const buildings = [
-    {
-      id: 1,
-      name: "메인 갤러리",
-      description: "플랫폼의 중심 갤러리",
-      icon: Home,
-      color: "from-cyan-400 to-blue-500",
-      visitors: 342,
-    },
-    {
-      id: 2,
-      name: "유저 갤러리",
-      description: "다른 작가들의 갤러리",
-      icon: Users,
-      color: "from-purple-400 to-pink-500",
-      visitors: 1203,
-    },
-    {
-      id: 3,
-      name: "카페",
-      description: "작가들이 만나는 공간",
-      icon: Coffee,
-      color: "from-orange-400 to-red-500",
-      visitors: 456,
-    },
-    {
-      id: 4,
-      name: "의상 가게",
-      description: "아바타 커스터마이징",
-      icon: Shirt,
-      color: "from-pink-400 to-rose-500",
-      visitors: 234,
-    },
+    { id: 1, name: "메인 갤러리", description: "갤러리 의뢰와 큐레이션이 모이는 중심 건물", icon: Home, color: "from-cyan-200 via-sky-300 to-blue-500", position: "left-[42%] top-[20%]", size: "h-28 w-28", visitors: 342, action: () => setLocation("/gallery/1") },
+    { id: 2, name: "유저 갤러리 거리", description: "다른 작가들의 개인 방과 세계로 이어지는 거리", icon: Users, color: "from-violet-300 via-fuchsia-300 to-pink-500", position: "left-[18%] top-[48%]", size: "h-24 w-24", visitors: 1203, action: () => setLocation("/gallery/2") },
+    { id: 3, name: "성운 카페", description: "작가들이 아바타로 모여 이야기하는 소셜 공간", icon: Coffee, color: "from-amber-200 via-orange-300 to-rose-400", position: "left-[65%] top-[53%]", size: "h-24 w-24", visitors: 456 },
+    { id: 4, name: "의상 가게", description: "아바타의 외형, 성격, 움직임을 꾸미는 공간", icon: Shirt, color: "from-pink-200 via-fuchsia-300 to-violet-500", position: "left-[78%] top-[30%]", size: "h-20 w-20", visitors: 234 },
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 relative overflow-hidden">
-      {/* 배경 효과 */}
-      <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-br from-purple-500/20 to-transparent rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-96 h-96 bg-gradient-to-tr from-cyan-500/20 to-transparent rounded-full blur-3xl pointer-events-none" />
+    <main className="relative min-h-screen overflow-hidden bg-[#030414] text-white">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_14%,rgba(0,231,255,0.24),transparent_28%),radial-gradient(circle_at_82%_22%,rgba(255,94,196,0.23),transparent_32%),radial-gradient(circle_at_48%_82%,rgba(183,108,255,0.25),transparent_42%),linear-gradient(135deg,#030414_0%,#11103b_46%,#07081d_100%)]" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-96 bg-gradient-to-t from-black/55 to-transparent" />
 
-      {/* 콘텐츠 */}
-      <div className="relative z-10">
-        {/* 헤더 */}
-        <div className="glass-lg border-b border-white/10 sticky top-0 z-20">
-          <div className="max-w-7xl mx-auto px-6 py-6 flex items-center justify-between">
-            <div>
-              <h1 className="text-3xl font-bold text-white glow-cyan mb-1">
-                DreamScape 마을
-              </h1>
-              <p className="text-white/60">
-                다른 작가들의 갤러리를 방문하고 소통하세요
-              </p>
-            </div>
-            <Button
-              onClick={() => setLocation("/dashboard")}
-              className="btn-secondary"
-            >
-              대시보드로 돌아가기
-            </Button>
-          </div>
-        </div>
-
-        {/* 3D 마을 공간 (플레이스홀더) */}
-        <div className="max-w-7xl mx-auto px-6 py-12">
-          <div className="glass-lg p-12 border-2 border-cyan-400/20 rounded-2xl mb-12">
-            <div className="w-full h-96 bg-gradient-to-br from-purple-900/50 to-cyan-900/50 rounded-lg flex items-center justify-center border border-white/10">
-              <div className="text-center">
-                <div className="text-6xl mb-4">🏘️</div>
-                <h2 className="text-2xl font-bold text-white mb-2">
-                  3D 마을 공간
-                </h2>
-                <p className="text-white/60 mb-6">
-                  로우 폴리 스타일의 3D 마을이 여기에 표시됩니다
-                </p>
-                <p className="text-white/40 text-sm">
-                  건물을 클릭하여 갤러리에 입장하세요
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* 건물 목록 */}
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#05061a]/55 backdrop-blur-2xl">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8">
           <div>
-            <h2 className="text-2xl font-bold text-white mb-8">마을의 건물들</h2>
-            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {buildings.map((building) => {
-                const Icon = building.icon;
-                return (
-                  <div
-                    key={building.id}
-                    className="glass-lg p-6 hover:border-cyan-400/50 transition-all duration-300 cursor-pointer group"
-                  >
-                    {/* 건물 아이콘 */}
-                    <div
-                      className={`w-full h-24 rounded-lg bg-gradient-to-br ${building.color} mb-4 opacity-80 group-hover:opacity-100 transition-opacity flex items-center justify-center`}
-                    >
-                      <Icon className="w-12 h-12 text-white" />
-                    </div>
-
-                    {/* 건물 정보 */}
-                    <h3 className="text-lg font-bold text-white mb-1">
-                      {building.name}
-                    </h3>
-                    <p className="text-white/70 text-sm mb-4">
-                      {building.description}
-                    </p>
-
-                    {/* 방문자 수 */}
-                    <div className="flex items-center justify-between mb-4">
-                      <span className="text-cyan-400 text-xs font-semibold">
-                        방문자 {building.visitors}명
-                      </span>
-                    </div>
-
-                    {/* 입장 버튼 */}
-                    <Button className="btn-primary w-full py-2 text-sm">
-                      입장하기
-                    </Button>
-                  </div>
-                );
-              })}
-            </div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.32em] text-cyan-100/75">Low Poly Town Map</p>
+            <h1 className="text-2xl font-black tracking-tight text-white drop-shadow-[0_0_24px_rgba(0,231,255,0.34)]">DreamScape 마을</h1>
           </div>
+          <Button onClick={() => setLocation("/dashboard")} className="rounded-2xl border border-white/12 bg-white/[0.07] px-4 font-bold text-white backdrop-blur-xl hover:bg-white/[0.12]">
+            대시보드로 돌아가기
+          </Button>
+        </div>
+      </header>
 
-          {/* 정보 섹션 */}
-          <div className="glass-lg p-8 mt-12 border-cyan-400/20">
-            <h3 className="text-2xl font-bold text-white mb-6">마을 정보</h3>
-            <div className="grid md:grid-cols-3 gap-8">
-              {[
-                {
-                  title: "활동 작가",
-                  value: "2,341명",
-                  description: "현재 활동 중인 작가",
-                },
-                {
-                  title: "갤러리",
-                  value: "5,234개",
-                  description: "공개된 갤러리",
-                },
-                {
-                  title: "작품",
-                  value: "23,456개",
-                  description: "전시 중인 작품",
-                },
-              ].map((stat, i) => (
-                <div key={i} className="text-center">
-                  <p className="text-3xl font-bold text-cyan-400 mb-2">
-                    {stat.value}
-                  </p>
-                  <p className="text-white font-semibold mb-1">{stat.title}</p>
-                  <p className="text-white/60 text-sm">{stat.description}</p>
+      <section className="relative z-10 mx-auto max-w-7xl px-5 py-10 lg:px-8">
+        <div className="mb-8 max-w-3xl">
+          <h2 className="text-5xl font-black leading-[0.96] tracking-[-0.06em] text-white sm:text-6xl">우주 성운 위에 떠 있는 작가들의 도시</h2>
+          <p className="mt-5 text-lg leading-8 text-white/68">아직은 2D 월드맵 형태의 프로토타입이지만, 각 건물은 앞으로 실제 3D 공간으로 확장됩니다. 메인 갤러리, 유저 갤러리, 카페, 의상 가게를 명확히 구분해 배치했습니다.</p>
+        </div>
+
+        <div className="relative min-h-[560px] overflow-hidden rounded-[2.5rem] border border-white/12 bg-white/[0.055] p-6 shadow-[0_30px_130px_rgba(0,0,0,0.42)] backdrop-blur-2xl">
+          <div className="absolute left-1/2 top-[58%] h-[26rem] w-[44rem] -translate-x-1/2 rounded-[100%] bg-gradient-to-r from-cyan-300/20 via-fuchsia-300/28 to-yellow-200/18 blur-2xl" />
+          <div className="absolute left-[8%] top-[62%] h-16 w-[86%] -skew-x-12 rounded-full bg-white/[0.08]" />
+          <div className="absolute left-[18%] top-[40%] h-12 w-[58%] skew-x-12 rounded-full bg-white/[0.055]" />
+          <div className="absolute left-[45%] top-[18%] h-[66%] w-10 -rotate-12 rounded-full bg-white/[0.045]" />
+
+          {buildings.map((building) => {
+            const Icon = building.icon;
+            return (
+              <button key={building.id} onClick={building.action} className={`group absolute ${building.position} -translate-x-1/2 -translate-y-1/2 text-left`}>
+                <div className={`${building.size} relative rounded-[1.35rem] bg-gradient-to-br ${building.color} shadow-[0_0_70px_rgba(255,255,255,0.18)] transition duration-300 group-hover:-translate-y-2 group-hover:scale-105`}>
+                  <div className="absolute inset-x-3 top-3 h-4 rounded-sm bg-white/35" />
+                  <div className="absolute bottom-0 left-1/2 h-[46%] w-[58%] -translate-x-1/2 rounded-t-2xl bg-black/22" />
+                  <Icon className="absolute left-1/2 top-1/2 h-8 w-8 -translate-x-1/2 -translate-y-1/2 text-white drop-shadow-[0_0_16px_rgba(255,255,255,0.5)]" />
                 </div>
-              ))}
+                <div className="mt-3 w-56 rounded-2xl border border-white/12 bg-black/36 p-3 shadow-[0_16px_50px_rgba(0,0,0,0.35)] backdrop-blur-2xl transition group-hover:border-cyan-200/35 group-hover:bg-black/45">
+                  <p className="text-sm font-black text-white">{building.name}</p>
+                  <p className="mt-1 text-xs leading-5 text-white/60">{building.description}</p>
+                  <p className="mt-2 text-xs font-bold text-cyan-100">방문자 {building.visitors}명</p>
+                </div>
+              </button>
+            );
+          })}
+
+          <div className="absolute bottom-6 left-6 rounded-3xl border border-white/12 bg-black/30 p-5 backdrop-blur-2xl">
+            <div className="mb-3 flex items-center gap-2 text-cyan-100"><Building2 className="h-5 w-5" /><span className="text-sm font-black">건물 구분</span></div>
+            <div className="grid gap-2 text-xs text-white/65 sm:grid-cols-2">
+              <span>시안: 메인 갤러리</span><span>보라: 유저 갤러리</span><span>오렌지: 카페</span><span>핑크: 의상 가게</span>
             </div>
           </div>
         </div>
-      </div>
-    </div>
+      </section>
+    </main>
   );
 }
