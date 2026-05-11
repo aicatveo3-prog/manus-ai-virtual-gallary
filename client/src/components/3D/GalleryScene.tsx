@@ -3,14 +3,32 @@ import { Canvas, useThree } from '@react-three/fiber';
 import { Stars } from '@react-three/drei';
 import * as THREE from 'three';
 import Room from './Room';
+import { resolveArtworkParticleOrigin } from './artworkFrameAnchors';
 import Avatar from './Avatar';
 import ParticleSystem from './ParticleSystem';
 import Portal from './Portal';
 import Lighting from './Lighting';
 import InteractionManager from './InteractionManager';
 
+interface ThemePreset {
+  dominantColors?: string[];
+  lightingConfig?: {
+    type?: 'ambient' | 'rim' | 'spot' | 'mixed' | string;
+    intensity?: number;
+    spread?: number;
+  };
+  particleConfig?: {
+    speed?: number;
+    spread?: number;
+    density?: number;
+  };
+}
+
 interface GallerySceneProps {
   onReady?: () => void;
+  themePreset?: ThemePreset;
+  selectedArtworkId?: string | null;
+  uploadedArtworkActive?: boolean;
 }
 
 function isWebGLAvailable() {
@@ -25,28 +43,35 @@ function isWebGLAvailable() {
   }
 }
 
-function SceneContent() {
+function SceneContent({ themePreset, selectedArtworkId, uploadedArtworkActive }: Pick<GallerySceneProps, 'themePreset' | 'selectedArtworkId' | 'uploadedArtworkActive'>) {
   const { scene, gl } = useThree();
+  const colors = themePreset?.dominantColors?.length ? themePreset.dominantColors : ["#00e7ff", "#b76cff", "#f7c7ff"];
+  const backgroundColor = useMemo(() => new THREE.Color(colors[2] ?? colors[0]).lerp(new THREE.Color("#02030d"), 0.76), [colors]);
+  const fogColor = useMemo(() => new THREE.Color(colors[1] ?? colors[0]).lerp(new THREE.Color("#050617"), 0.62), [colors]);
+  const artworkParticleOrigin = useMemo(
+    () => resolveArtworkParticleOrigin({ selectedArtworkId, uploadedArtworkActive }),
+    [selectedArtworkId, uploadedArtworkActive],
+  );
 
   useEffect(() => {
-    scene.background = new THREE.Color(0x060718);
-    scene.fog = new THREE.FogExp2(0x090723, 0.035);
+    scene.background = backgroundColor;
+    scene.fog = new THREE.FogExp2(fogColor, 0.038);
     gl.shadowMap.enabled = true;
     gl.shadowMap.type = THREE.PCFShadowMap;
     gl.toneMapping = THREE.ACESFilmicToneMapping;
-    gl.toneMappingExposure = 1.15;
-  }, [scene, gl]);
+    gl.toneMappingExposure = 1.18;
+  }, [scene, gl, backgroundColor, fogColor]);
 
   return (
     <>
-      <color attach="background" args={["#060718"]} />
+      <color attach="background" args={[backgroundColor.getStyle()]} />
       <Stars radius={70} depth={35} count={1400} factor={3.8} saturation={0.65} fade speed={0.35} />
 
-      <Lighting />
+      <Lighting colors={themePreset?.dominantColors} config={themePreset?.lightingConfig} />
 
-      <Room />
-      <ParticleSystem />
-      <Portal position={[3.75, 1.75, -4.85]} />
+      <Room accentColors={themePreset?.dominantColors} />
+      <ParticleSystem colors={themePreset?.dominantColors} config={themePreset?.particleConfig} origin={artworkParticleOrigin} />
+      <Portal position={[3.75, 1.75, -4.85]} colors={themePreset?.dominantColors} />
       <Avatar />
       <InteractionManager />
     </>
@@ -80,7 +105,7 @@ function DreamRoomFallback({ onReady }: GallerySceneProps) {
   );
 }
 
-export default function GalleryScene({ onReady }: GallerySceneProps) {
+export default function GalleryScene({ onReady, themePreset, selectedArtworkId, uploadedArtworkActive }: GallerySceneProps) {
   const [webglReady, setWebglReady] = useState<boolean | null>(null);
   const dpr = useMemo<[number, number]>(() => [1, Math.min(typeof window !== 'undefined' ? window.devicePixelRatio : 1, 1.7)], []);
 
@@ -107,7 +132,7 @@ export default function GalleryScene({ onReady }: GallerySceneProps) {
           onCreated={() => onReady?.()}
           fallback={<DreamRoomFallback onReady={onReady} />}
         >
-          <SceneContent />
+          <SceneContent themePreset={themePreset} selectedArtworkId={selectedArtworkId} uploadedArtworkActive={uploadedArtworkActive} />
         </Canvas>
       )}
     </div>

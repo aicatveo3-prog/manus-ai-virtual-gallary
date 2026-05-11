@@ -5,11 +5,17 @@ import * as THREE from 'three';
 
 interface PortalProps {
   position: [number, number, number];
+  colors?: string[];
 }
 
-export default function Portal({ position }: PortalProps) {
+const fallbackPortalColors = ['#00e7ff', '#ff5ec4', '#b76cff', '#ffe08a'];
+
+export default function Portal({ position, colors = fallbackPortalColors }: PortalProps) {
   const torusRef = useRef<THREE.Mesh>(null);
   const planeRef = useRef<THREE.Mesh>(null);
+  const primary = colors[0] ?? fallbackPortalColors[0];
+  const secondary = colors[1] ?? fallbackPortalColors[1];
+  const tertiary = colors[2] ?? fallbackPortalColors[2];
 
   useFrame(({ clock }) => {
     if (torusRef.current) {
@@ -48,13 +54,18 @@ export default function Portal({ position }: PortalProps) {
         }}
       >
         <torusGeometry args={[1.12, 0.22, 18, 120]} />
-        <meshStandardMaterial color="#00e7ff" emissive="#00e7ff" emissiveIntensity={1.25} metalness={0.7} roughness={0.08} />
+        <meshStandardMaterial color={primary} emissive={primary} emissiveIntensity={1.25} metalness={0.7} roughness={0.08} />
       </mesh>
 
       <mesh ref={planeRef} position={[0, 0, 0.04]} onClick={enterPortal}>
         <circleGeometry args={[1.06, 96]} />
         <shaderMaterial
-          uniforms={{ time: { value: 0 } }}
+          uniforms={{
+            time: { value: 0 },
+            colorA: { value: new THREE.Color(primary) },
+            colorB: { value: new THREE.Color(secondary) },
+            colorC: { value: new THREE.Color(tertiary) },
+          }}
           vertexShader={`
             varying vec2 vUv;
             void main() {
@@ -64,6 +75,9 @@ export default function Portal({ position }: PortalProps) {
           `}
           fragmentShader={`
             uniform float time;
+            uniform vec3 colorA;
+            uniform vec3 colorB;
+            uniform vec3 colorC;
             varying vec2 vUv;
             void main() {
               vec2 center = vec2(0.5);
@@ -71,10 +85,7 @@ export default function Portal({ position }: PortalProps) {
               float angle = atan(vUv.y - center.y, vUv.x - center.x);
               float spiral = sin(dist * 22.0 - time * 2.8 + angle * 5.0) * 0.5 + 0.5;
               float waves = sin((vUv.x + vUv.y) * 18.0 + time * 1.8) * 0.5 + 0.5;
-              vec3 cyan = vec3(0.0, 0.91, 1.0);
-              vec3 pink = vec3(1.0, 0.24, 0.72);
-              vec3 violet = vec3(0.48, 0.28, 1.0);
-              vec3 color = mix(mix(cyan, pink, sin(angle + time) * 0.5 + 0.5), violet, waves * 0.35);
+              vec3 color = mix(mix(colorA, colorB, sin(angle + time) * 0.5 + 0.5), colorC, waves * 0.35);
               float alpha = smoothstep(0.52, 0.04, dist) * (0.38 + spiral * 0.55);
               gl_FragColor = vec4(color, alpha);
             }
@@ -84,14 +95,14 @@ export default function Portal({ position }: PortalProps) {
         />
       </mesh>
 
-      <pointLight position={[0, 0, 0.5]} intensity={2.8} color="#00e7ff" distance={7} />
-      <pointLight position={[0, 0, -0.5]} intensity={2.1} color="#ff5ec4" distance={6} />
-      <PortalParticles />
+      <pointLight position={[0, 0, 0.5]} intensity={2.8} color={primary} distance={7} />
+      <pointLight position={[0, 0, -0.5]} intensity={2.1} color={secondary} distance={6} />
+      <PortalParticles colors={colors} />
     </group>
   );
 }
 
-function PortalParticles() {
+function PortalParticles({ colors = fallbackPortalColors }: { colors?: string[] }) {
   const particlesRef = useRef<THREE.Points>(null);
   const particleCount = 72;
 
@@ -102,7 +113,7 @@ function PortalParticles() {
   }).current;
 
   React.useMemo(() => {
-    const palette = ['#00e7ff', '#ff5ec4', '#b76cff', '#ffe08a'];
+    const palette = colors.length ? colors : fallbackPortalColors;
     for (let i = 0; i < particleCount; i++) {
       const i3 = i * 3;
       const angle = (i / particleCount) * Math.PI * 2;
@@ -117,7 +128,7 @@ function PortalParticles() {
     }
     particles.geometry.setAttribute('position', new THREE.BufferAttribute(particles.positions, 3));
     particles.geometry.setAttribute('color', new THREE.BufferAttribute(particles.colors, 3));
-  }, [particles]);
+  }, [particles, colors]);
 
   useFrame(({ clock }) => {
     if (!particlesRef.current) return;

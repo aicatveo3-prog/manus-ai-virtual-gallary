@@ -8,6 +8,13 @@
       "when": 1778499663719,
       "tag": "0000_furry_leo",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1778520920281,
+      "tag": "0001_absent_magus",
+      "breakpoints": true
     }
   ]
 }

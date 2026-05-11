@@ -1,13 +1,35 @@
 import React from 'react';
 
-export default function Lighting() {
+export interface LightingConfig {
+  type?: 'ambient' | 'rim' | 'spot' | 'mixed' | string;
+  intensity?: number;
+  spread?: number;
+}
+
+interface LightingProps {
+  colors?: string[];
+  config?: LightingConfig;
+}
+
+function clamp(value: number | undefined, min: number, max: number, fallback: number) {
+  if (typeof value !== 'number' || Number.isNaN(value)) return fallback;
+  return Math.min(max, Math.max(min, value));
+}
+
+export default function Lighting({ colors = ["#00f0ff", "#ff006e", "#b537f2"], config }: LightingProps) {
+  const [primary, secondary, tertiary] = colors.length >= 3 ? colors : ["#00f0ff", "#ff006e", "#b537f2"];
+  const intensity = clamp(config?.intensity, 0.4, 1.6, 1.05);
+  const spread = clamp(config?.spread, 0.2, 1.8, 0.75);
+  const isAmbient = config?.type === 'ambient';
+  const isSpot = config?.type === 'spot';
+  const isRim = config?.type === 'rim';
+
   return (
     <>
-      {/* 주 광원 - 시안 색상 */}
       <directionalLight
-        position={[5, 10, 5]}
-        intensity={1.2}
-        color="#00f0ff"
+        position={[5 * spread, 10, 5 * spread]}
+        intensity={(isAmbient ? 0.84 : 1.18) * intensity}
+        color={primary}
         castShadow
         shadow-mapSize-width={2048}
         shadow-mapSize-height={2048}
@@ -18,19 +40,13 @@ export default function Lighting() {
         shadow-camera-bottom={-20}
       />
 
-      {/* 보조 광원 - 핑크 */}
-      <pointLight position={[-5, 5, 5]} intensity={0.8} color="#ff006e" />
+      <pointLight position={[-5.4 * spread, 5, 5.2]} intensity={(isRim ? 1.15 : 0.82) * intensity} color={secondary} />
+      <pointLight position={[0, 8, -5.4 * spread]} intensity={(isAmbient ? 0.95 : 0.66) * intensity} color={tertiary} />
+      <pointLight position={[3.5, 2.6, -3.8]} intensity={(isSpot ? 0.78 : 0.45) * intensity} color={primary} />
+      {isSpot && <spotLight position={[-2.7, 4.4, -1.7]} angle={0.42 + spread * 0.06} penumbra={0.78} intensity={1.8 * intensity} color={primary} castShadow />}
 
-      {/* 보조 광원 - 자주색 */}
-      <pointLight position={[0, 8, -5]} intensity={0.6} color="#b537f2" />
-
-      {/* 환경광 */}
-      <ambientLight intensity={0.5} color="#ffffff" />
-
-      {/* 헤미스피어 라이트 (하늘 색상) */}
-      <hemisphereLight
-        args={["#667eea", "#1a1f3a", 0.6]}
-      />
+      <ambientLight intensity={(isAmbient ? 0.62 : 0.42) * intensity} color="#ffffff" />
+      <hemisphereLight args={[primary, "#08091e", (isAmbient ? 0.72 : 0.56) * intensity]} />
     </>
   );
 }
