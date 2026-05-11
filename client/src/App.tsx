@@ -7,7 +7,7 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
 import Dashboard from "./pages/Dashboard";
 import Gallery from "./pages/Gallery";
-import Town from "./pages/Town";
+// import Town from "./pages/Town"; // TODO: Town 페이지 구현 필요
 import { useAuth } from "./_core/hooks/useAuth";
 import { Loader2 } from "lucide-react";
 
@@ -44,9 +44,9 @@ function Router() {
       <Route path={"/gallery/:id"}>
         {() => <ProtectedRoute component={Gallery} />}
       </Route>
-      <Route path={"/town"}>
+      {/* <Route path={"/town"}>
         {() => <ProtectedRoute component={Town} />}
-      </Route>
+      </Route> */}
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
