@@ -133,3 +133,6 @@ Timestamps: 2026-05-12
 - [x] Dashboard/Gallery에서 저장된 갤러리 설정이 새로고침/재조회 후에도 유지되는 흐름을 테스트로 추가한다.
 - [x] 실제 `server/db.ts` 경로를 포함하는 테스트(또는 최소한 DB helper 통합 테스트)를 추가해 갤러리 생성/업데이트 후 재조회 시 roomStyle/visibility/식별 정보가 유지됨을 검증한다.
 - [x] Dashboard 또는 Gallery UI 수준에서 저장 후 새로고침/재마운트/재조회 시 설정이 유지되는 interaction test를 추가하고 실행한다.
+
+- [ ] 깃허브 저장소(aicatveo3-prog/manus-ai-virtual-gallary) 리모트 설정 확인
+- [ ] 현재 변경 사항 커밋 및 aicatveo3-prog/manus-ai-virtual-gallary로 푸시
